@@ -1,0 +1,30 @@
+# RunLens local store & bundles
+.runlens/
+*.runlens
+
+# Rust build artifacts
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Node / Frontend build artifacts
+node_modules/
+dist/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+
+# Compiled binaries & installers
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+release-artifacts/
+
+# OS, Editors & Logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+coverage/

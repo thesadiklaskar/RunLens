@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Strict zero-trust default capabilities for RunLens Desktop","local":true,"windows":["main"],"permissions":["core:default"]}}

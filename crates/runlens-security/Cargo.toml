@@ -1,0 +1,19 @@
+[package]
+name = "runlens-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-trust local security layer: secret redaction, AES-256-GCM vault, Merkle audit chain, and path traversal guard"
+
+[dependencies]
+aes-gcm = { workspace = true }
+argon2 = { workspace = true }
+blake3 = { workspace = true }
+hex = { workspace = true }
+keyring = { workspace = true }
+rand = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+zeroize = { workspace = true }

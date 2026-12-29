@@ -1,0 +1,26 @@
+[package]
+name = "runlens-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core experiment engine: SQLite WAL store, BLAKE3+Zstd CAS, Git/file snapshotter, process supervisor, telemetry, and diff engine"
+
+[dependencies]
+runlens-security = { path = "../runlens-security" }
+blake3 = { workspace = true }
+chrono = { workspace = true }
+git2 = { workspace = true }
+hex = { workspace = true }
+ignore = { workspace = true }
+nvml-wrapper = { workspace = true }
+rand = { workspace = true }
+regex = { workspace = true }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+similar = { workspace = true }
+sysinfo = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+ulid = { workspace = true }
+zstd = { workspace = true }

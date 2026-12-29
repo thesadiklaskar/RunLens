@@ -1,0 +1,21 @@
+[package]
+name = "runlens-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RunLens Enterprise Desktop Application (Tauri v2)"
+
+[lib]
+name = "runlens_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+runlens-core = { path = "../../../crates/runlens-core" }
+runlens-security = { path = "../../../crates/runlens-security" }
+base64 = "0.22"
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2.2", features = [] }
