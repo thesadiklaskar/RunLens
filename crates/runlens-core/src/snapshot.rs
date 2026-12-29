@@ -148,11 +148,18 @@ pub fn checkout_run_state(
     Ok(format!(
         "Restored commit {}{}",
         git_commit.unwrap_or("working-dir"),
-        if code_diff.trim().is_empty() { "" } else { " + uncommitted patch" }
+        if code_diff.trim().is_empty() {
+            ""
+        } else {
+            " + uncommitted patch"
+        }
     ))
 }
 
-pub fn snapshot_workspace_files(workdir: &Path, max_file_bytes: u64) -> BTreeMap<String, FileFingerPrint> {
+pub fn snapshot_workspace_files(
+    workdir: &Path,
+    max_file_bytes: u64,
+) -> BTreeMap<String, FileFingerPrint> {
     let mut map = BTreeMap::new();
     let mut builder = WalkBuilder::new(workdir);
     builder
@@ -198,10 +205,7 @@ pub fn classify_media_type(rel_path: &str) -> &'static str {
         || lower.ends_with(".webp")
     {
         "image"
-    } else if lower.ends_with(".csv")
-        || lower.ends_with(".parquet")
-        || lower.ends_with(".tsv")
-    {
+    } else if lower.ends_with(".csv") || lower.ends_with(".parquet") || lower.ends_with(".tsv") {
         "table"
     } else if lower.ends_with(".pt")
         || lower.ends_with(".pth")

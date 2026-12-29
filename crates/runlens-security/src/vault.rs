@@ -17,7 +17,10 @@ pub struct VaultKey([u8; 32]);
 
 impl VaultKey {
     /// Derives a 256-bit key from a user passphrase and 16-byte salt using Argon2id.
-    pub fn derive_from_passphrase(passphrase: &str, salt: &[u8; 16]) -> Result<Self, SecurityError> {
+    pub fn derive_from_passphrase(
+        passphrase: &str,
+        salt: &[u8; 16],
+    ) -> Result<Self, SecurityError> {
         let mut key = [0u8; 32];
         Argon2::default()
             .hash_password_into(passphrase.as_bytes(), salt, &mut key)
@@ -53,8 +56,7 @@ pub fn load_key_from_os_keychain(workspace_id: &str) -> Result<Option<VaultKey>,
         .map_err(|e| SecurityError::KeyDerivation(format!("keychain entry error: {e}")))?;
     match entry.get_password() {
         Ok(mut secret) => {
-            let bytes = hex::decode(secret.trim())
-                .map_err(|_| SecurityError::Decryption);
+            let bytes = hex::decode(secret.trim()).map_err(|_| SecurityError::Decryption);
             secret.zeroize();
             let raw_vec = bytes?;
             if raw_vec.len() != 32 {
@@ -65,7 +67,9 @@ pub fn load_key_from_os_keychain(workspace_id: &str) -> Result<Option<VaultKey>,
             Ok(Some(VaultKey::from_raw(arr)))
         }
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(SecurityError::KeyDerivation(format!("keychain read error: {e}"))),
+        Err(e) => Err(SecurityError::KeyDerivation(format!(
+            "keychain read error: {e}"
+        ))),
     }
 }
 
@@ -75,15 +79,17 @@ pub fn delete_key_from_os_keychain(workspace_id: &str) -> Result<(), SecurityErr
         .map_err(|e| SecurityError::KeyDerivation(format!("keychain entry error: {e}")))?;
     match entry.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(SecurityError::KeyDerivation(format!("keychain delete error: {e}"))),
+        Err(e) => Err(SecurityError::KeyDerivation(format!(
+            "keychain delete error: {e}"
+        ))),
     }
 }
 
 /// Encrypts a payload using AES-256-GCM with a random 96-bit nonce.
 /// Wire format: [RLV1 (4B)][Nonce (12B)][Ciphertext + 16B Tag]
 pub fn encrypt_blob(key: &VaultKey, plaintext: &[u8]) -> Result<Vec<u8>, SecurityError> {
-    let cipher = Aes256Gcm::new_from_slice(&key.0)
-        .map_err(|e| SecurityError::Encryption(e.to_string()))?;
+    let cipher =
+        Aes256Gcm::new_from_slice(&key.0).map_err(|e| SecurityError::Encryption(e.to_string()))?;
 
     let mut nonce_bytes = [0u8; NONCE_LEN];
     OsRng.fill_bytes(&mut nonce_bytes);

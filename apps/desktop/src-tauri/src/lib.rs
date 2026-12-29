@@ -31,10 +31,14 @@ fn resolve_root_and_store(workspace_path: Option<String>) -> Result<(PathBuf, Pa
 }
 
 #[tauri::command]
-fn list_runs(workspace_path: Option<String>, limit: Option<usize>) -> Result<Vec<RunRecord>, String> {
+fn list_runs(
+    workspace_path: Option<String>,
+    limit: Option<usize>,
+) -> Result<Vec<RunRecord>, String> {
     let (_, rl) = resolve_root_and_store(workspace_path)?;
     let db = RunDatabase::open(&rl.join(DB_FILE)).map_err(|e| e.to_string())?;
-    db.list_runs(limit.unwrap_or(200)).map_err(|e| e.to_string())
+    db.list_runs(limit.unwrap_or(200))
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -47,7 +51,11 @@ fn get_run_detail(workspace_path: Option<String>, run_ref: String) -> Result<Run
 }
 
 #[tauri::command]
-fn diff_runs(workspace_path: Option<String>, run_a: String, run_b: String) -> Result<RunDiff, String> {
+fn diff_runs(
+    workspace_path: Option<String>,
+    run_a: String,
+    run_b: String,
+) -> Result<RunDiff, String> {
     let (root, rl) = resolve_root_and_store(workspace_path)?;
     let db = RunDatabase::open(&rl.join(DB_FILE)).map_err(|e| e.to_string())?;
     let cas = CasStore::new(rl.join(OBJECTS_DIR));
@@ -75,7 +83,8 @@ fn get_storage_stats(workspace_path: Option<String>) -> Result<StorageStats, Str
     let db_path = rl.join(DB_FILE);
     let db = RunDatabase::open(&db_path).map_err(|e| e.to_string())?;
     let cas = CasStore::new(rl.join(OBJECTS_DIR));
-    db.get_storage_stats(&cas, &db_path).map_err(|e| e.to_string())
+    db.get_storage_stats(&cas, &db_path)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -143,7 +152,10 @@ fn get_artifact_preview(
 }
 
 #[tauri::command]
-fn get_artifact_base64(workspace_path: Option<String>, blake3_hash: String) -> Result<String, String> {
+fn get_artifact_base64(
+    workspace_path: Option<String>,
+    blake3_hash: String,
+) -> Result<String, String> {
     let (root, rl) = resolve_root_and_store(workspace_path)?;
     let cas = CasStore::new(rl.join(OBJECTS_DIR));
     let vkey = load_active_vault_key(&root, None).map_err(|e| e.to_string())?;

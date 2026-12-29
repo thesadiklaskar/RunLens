@@ -34,7 +34,11 @@ impl CasStore {
     }
 
     /// Stores raw bytes into CAS (with optional AES-256-GCM vault encryption).
-    pub fn put_bytes(&self, data: &[u8], vault_key: Option<&VaultKey>) -> Result<StoredBlob, CoreError> {
+    pub fn put_bytes(
+        &self,
+        data: &[u8],
+        vault_key: Option<&VaultKey>,
+    ) -> Result<StoredBlob, CoreError> {
         let hash = blake3::hash(data).to_hex().to_string();
         let raw_size = data.len() as u64;
         let dest = self.object_path(&hash);
@@ -71,12 +75,20 @@ impl CasStore {
         })
     }
 
-    pub fn put_file(&self, path: &Path, vault_key: Option<&VaultKey>) -> Result<StoredBlob, CoreError> {
+    pub fn put_file(
+        &self,
+        path: &Path,
+        vault_key: Option<&VaultKey>,
+    ) -> Result<StoredBlob, CoreError> {
         let bytes = fs::read(path)?;
         self.put_bytes(&bytes, vault_key)
     }
 
-    pub fn get_bytes(&self, hash: &str, vault_key: Option<&VaultKey>) -> Result<Vec<u8>, CoreError> {
+    pub fn get_bytes(
+        &self,
+        hash: &str,
+        vault_key: Option<&VaultKey>,
+    ) -> Result<Vec<u8>, CoreError> {
         let path = self.object_path(hash);
         let disk_bytes = fs::read(&path)?;
         let compressed = if disk_bytes.starts_with(b"RLV1") {
@@ -146,7 +158,10 @@ mod tests {
         let b1 = cas.put_bytes(b"hello world hello world", None).unwrap();
         let b2 = cas.put_bytes(b"hello world hello world", None).unwrap();
         assert_eq!(b1.blake3_hash, b2.blake3_hash);
-        assert_eq!(cas.get_text(&b1.blake3_hash, None).unwrap(), "hello world hello world");
+        assert_eq!(
+            cas.get_text(&b1.blake3_hash, None).unwrap(),
+            "hello world hello world"
+        );
 
         let _ = fs::remove_dir_all(tmp);
     }

@@ -11,7 +11,9 @@ use runlens_core::db::RunDatabase;
 use runlens_core::diff::{compare_runs, get_run_details};
 use runlens_core::runner::{execute_run, RunOptions};
 use runlens_core::snapshot::checkout_run_state;
-use runlens_core::vault_mgr::{disable_vault, enable_vault, get_vault_status, load_active_vault_key};
+use runlens_core::vault_mgr::{
+    disable_vault, enable_vault, get_vault_status, load_active_vault_key,
+};
 use runlens_core::{find_workspace_root, init_workspace, DB_FILE, OBJECTS_DIR, RUNLENS_DIR};
 
 #[derive(Parser)]
@@ -60,16 +62,10 @@ enum Commands {
     },
 
     /// Add a tag to an existing run
-    Tag {
-        run_ref: String,
-        tag: String,
-    },
+    Tag { run_ref: String, tag: String },
 
     /// Add or update notes on an existing run
-    Note {
-        run_ref: String,
-        note: String,
-    },
+    Note { run_ref: String, note: String },
 
     /// Export a run and all its artifacts into a portable .runlens bundle
     Export {
@@ -79,9 +75,7 @@ enum Commands {
     },
 
     /// Import a portable .runlens bundle into this workspace
-    Import {
-        bundle_path: PathBuf,
-    },
+    Import { bundle_path: PathBuf },
 
     /// Restore Git commit and uncommitted diff from a past run
     Checkout {
@@ -168,7 +162,10 @@ async fn main() -> Result<()> {
                 println!("No runs recorded yet. Try: runlens run -- python script.py");
                 return Ok(());
             }
-            println!("{:<6} {:<10} {:<10} {:<18} {}", "ID", "STATUS", "DURATION", "TAGS", "COMMAND");
+            println!(
+                "{:<6} {:<10} {:<10} {:<18} COMMAND",
+                "ID", "STATUS", "DURATION", "TAGS"
+            );
             println!("{}", "-".repeat(80));
             for r in runs {
                 let dur = r
@@ -306,7 +303,8 @@ async fn main() -> Result<()> {
                     );
                 }
                 "unlock" => {
-                    let pass = passphrase.ok_or_else(|| anyhow::anyhow!("--passphrase required to unlock"))?;
+                    let pass = passphrase
+                        .ok_or_else(|| anyhow::anyhow!("--passphrase required to unlock"))?;
                     let _ = load_active_vault_key(&root, Some(&pass))?;
                     println!("Vault unlocked and cached in OS Keychain.");
                 }
@@ -367,13 +365,21 @@ async fn main() -> Result<()> {
 
         Commands::Doctor => {
             println!("RunLens Doctor:");
-            println!("  OS/Arch : {} {}", std::env::consts::OS, std::env::consts::ARCH);
+            println!(
+                "  OS/Arch : {} {}",
+                std::env::consts::OS,
+                std::env::consts::ARCH
+            );
             match find_workspace_root(&cwd) {
                 Ok(root) => {
                     println!("  Store   : {}", root.join(RUNLENS_DIR).display());
                     let db = RunDatabase::open(&root.join(RUNLENS_DIR).join(DB_FILE))?;
                     let rep = db.verify_audit_chain()?;
-                    println!("  Audit   : {} ({} runs)", if rep.valid { "OK" } else { "FAILED" }, rep.total_runs);
+                    println!(
+                        "  Audit   : {} ({} runs)",
+                        if rep.valid { "OK" } else { "FAILED" },
+                        rep.total_runs
+                    );
                 }
                 Err(_) => println!("  Store   : Not initialized in current directory"),
             }

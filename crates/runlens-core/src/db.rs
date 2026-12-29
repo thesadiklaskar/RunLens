@@ -165,6 +165,7 @@ impl RunDatabase {
         Ok(())
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn finalize_run(
         &mut self,
         run_id: &str,
@@ -203,7 +204,14 @@ impl RunDatabase {
                 "INSERT OR REPLACE INTO metrics (run_id, key, value_num, value_text, unit, source) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             )?;
             for m in items {
-                stmt.execute(params![run_id, m.key, m.value_num, m.value_text, m.unit, m.source])?;
+                stmt.execute(params![
+                    run_id,
+                    m.key,
+                    m.value_num,
+                    m.value_text,
+                    m.unit,
+                    m.source
+                ])?;
             }
         }
         tx.commit()?;
@@ -233,21 +241,38 @@ impl RunDatabase {
         Ok(())
     }
 
-    pub fn insert_telemetry(&mut self, run_id: &str, samples: &[TelemetrySample]) -> Result<(), CoreError> {
+    pub fn insert_telemetry(
+        &mut self,
+        run_id: &str,
+        samples: &[TelemetrySample],
+    ) -> Result<(), CoreError> {
         let tx = self.conn.transaction()?;
         {
             let mut stmt = tx.prepare(
                 "INSERT INTO telemetry_samples (run_id, ts_offset_ms, cpu_pct, ram_mb, gpu_pct, vram_mb) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             )?;
             for s in samples {
-                stmt.execute(params![run_id, s.ts_offset_ms, s.cpu_pct, s.ram_mb, s.gpu_pct, s.vram_mb])?;
+                stmt.execute(params![
+                    run_id,
+                    s.ts_offset_ms,
+                    s.cpu_pct,
+                    s.ram_mb,
+                    s.gpu_pct,
+                    s.vram_mb
+                ])?;
             }
         }
         tx.commit()?;
         Ok(())
     }
 
-    pub fn insert_redactions(&mut self, run_id: &str, location: &str, events: &[runlens_security::redactor::RedactionEvent], created_at: &str) -> Result<(), CoreError> {
+    pub fn insert_redactions(
+        &mut self,
+        run_id: &str,
+        location: &str,
+        events: &[runlens_security::redactor::RedactionEvent],
+        created_at: &str,
+    ) -> Result<(), CoreError> {
         if events.is_empty() {
             return Ok(());
         }
@@ -257,7 +282,13 @@ impl RunDatabase {
                 "INSERT INTO redaction_events (run_id, rule_name, location, count, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
             )?;
             for ev in events {
-                stmt.execute(params![run_id, ev.rule_name, location, ev.count as i64, created_at])?;
+                stmt.execute(params![
+                    run_id,
+                    ev.rule_name,
+                    location,
+                    ev.count as i64,
+                    created_at
+                ])?;
             }
         }
         tx.commit()?;
@@ -284,19 +315,29 @@ impl RunDatabase {
 
     /// Resolves `#r14`, `14`, or a ULID prefix to a `RunRecord`.
     pub fn resolve_run(&self, run_ref: &str) -> Result<RunRecord, CoreError> {
-        let trimmed = run_ref.trim().trim_start_matches('#').trim_start_matches('r');
+        let trimmed = run_ref
+            .trim()
+            .trim_start_matches('#')
+            .trim_start_matches('r');
         if let Ok(seq) = trimmed.parse::<i64>() {
             if let Some(run) = self.get_run_where("seq_num = ?1", params![seq])? {
                 return Ok(run);
             }
         }
-        if let Some(run) = self.get_run_where("id = ?1 OR id LIKE ?2", params![run_ref, format!("{run_ref}%")])? {
+        if let Some(run) = self.get_run_where(
+            "id = ?1 OR id LIKE ?2",
+            params![run_ref, format!("{run_ref}%")],
+        )? {
             return Ok(run);
         }
         Err(CoreError::RunNotFound(run_ref.to_string()))
     }
 
-    fn get_run_where<P: rusqlite::Params>(&self, where_clause: &str, p: P) -> Result<Option<RunRecord>, CoreError> {
+    fn get_run_where<P: rusqlite::Params>(
+        &self,
+        where_clause: &str,
+        p: P,
+    ) -> Result<Option<RunRecord>, CoreError> {
         let sql = format!(
             "SELECT id, seq_num, status, command, working_dir, git_commit, git_branch, git_dirty,
              code_diff_hash, env_hash, log_hash, started_at, ended_at, duration_ms, exit_code,
@@ -383,7 +424,9 @@ impl RunDatabase {
     }
 
     pub fn get_tags(&self, run_id: &str) -> Result<Vec<String>, CoreError> {
-        let mut stmt = self.conn.prepare("SELECT tag FROM tags WHERE run_id = ?1 ORDER BY tag")?;
+        let mut stmt = self
+            .conn
+            .prepare("SELECT tag FROM tags WHERE run_id = ?1 ORDER BY tag")?;
         let rows = stmt.query_map(params![run_id], |r| r.get(0))?;
         let mut out = Vec::new();
         for r in rows {
@@ -393,7 +436,9 @@ impl RunDatabase {
     }
 
     pub fn get_params(&self, run_id: &str) -> Result<Vec<ParamEntry>, CoreError> {
-        let mut stmt = self.conn.prepare("SELECT key, value, source FROM params WHERE run_id = ?1 ORDER BY key")?;
+        let mut stmt = self
+            .conn
+            .prepare("SELECT key, value, source FROM params WHERE run_id = ?1 ORDER BY key")?;
         let rows = stmt.query_map(params![run_id], |r| {
             Ok(ParamEntry {
                 key: r.get(0)?,
@@ -533,7 +578,19 @@ impl RunDatabase {
         let mut verified = 0usize;
 
         for row in rows {
-            let (id, seq_num, command, status, git_commit, code_diff_hash, env_hash, started_at, exit_code, prev_hash, chain_hash) = row?;
+            let (
+                id,
+                seq_num,
+                command,
+                status,
+                git_commit,
+                code_diff_hash,
+                env_hash,
+                started_at,
+                exit_code,
+                prev_hash,
+                chain_hash,
+            ) = row?;
             total += 1;
 
             if status == "running" {
@@ -577,9 +634,9 @@ impl RunDatabase {
     /// Collects all referenced CAS hashes so `gc` knows what is safe to delete.
     pub fn referenced_hashes(&self) -> Result<HashSet<String>, CoreError> {
         let mut set = HashSet::new();
-        let mut s1 = self.conn.prepare(
-            "SELECT code_diff_hash, env_hash, log_hash FROM runs",
-        )?;
+        let mut s1 = self
+            .conn
+            .prepare("SELECT code_diff_hash, env_hash, log_hash FROM runs")?;
         let rows = s1.query_map([], |r| {
             Ok((
                 r.get::<_, Option<String>>(0)?,
@@ -589,9 +646,15 @@ impl RunDatabase {
         })?;
         for row in rows {
             let (a, b, c) = row?;
-            if let Some(h) = a { set.insert(h); }
-            if let Some(h) = b { set.insert(h); }
-            if let Some(h) = c { set.insert(h); }
+            if let Some(h) = a {
+                set.insert(h);
+            }
+            if let Some(h) = b {
+                set.insert(h);
+            }
+            if let Some(h) = c {
+                set.insert(h);
+            }
         }
 
         let mut s2 = self.conn.prepare("SELECT blake3_hash FROM artifacts")?;
@@ -602,7 +665,10 @@ impl RunDatabase {
         Ok(set)
     }
 
-    pub fn delete_untagged_runs_older_than(&mut self, cutoff_iso: &str) -> Result<usize, CoreError> {
+    pub fn delete_untagged_runs_older_than(
+        &mut self,
+        cutoff_iso: &str,
+    ) -> Result<usize, CoreError> {
         let count = self.conn.execute(
             "DELETE FROM runs WHERE started_at < ?1 AND id NOT IN (SELECT DISTINCT run_id FROM tags)",
             params![cutoff_iso],

@@ -18,7 +18,8 @@ pub struct RunChainPayload<'a> {
 /// Computes a tamper-evident BLAKE3 chain hash linking the previous run's hash
 /// with the canonical JSON representation of the current run.
 pub fn compute_chain_hash(prev_hash: &str, payload: &RunChainPayload<'_>) -> String {
-    let serialized = serde_json::to_vec(payload).expect("RunChainPayload serialization cannot fail");
+    let serialized =
+        serde_json::to_vec(payload).expect("RunChainPayload serialization cannot fail");
     let mut hasher = blake3::Hasher::new();
     hasher.update(prev_hash.as_bytes());
     hasher.update(b"|");

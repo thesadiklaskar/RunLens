@@ -80,7 +80,8 @@ redact_secrets = true
 
     let ignore_path = root.join(IGNORE_FILE);
     if !ignore_path.exists() {
-        let default_ignore = ".git/\n.runlens/\nnode_modules/\ntarget/\n__pycache__/\n.venv/\nvenv/\n*.pyc\n*.tmp\n";
+        let default_ignore =
+            ".git/\n.runlens/\nnode_modules/\ntarget/\n__pycache__/\n.venv/\nvenv/\n*.pyc\n*.tmp\n";
         std::fs::write(&ignore_path, default_ignore)?;
     }
 

@@ -301,7 +301,10 @@ pub async fn execute_run(
     let artifacts_captured = artifacts.len();
     db.insert_artifacts(&artifacts)?;
 
-    let samples = telemetry_samples.lock().map(|g| g.clone()).unwrap_or_default();
+    let samples = telemetry_samples
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default();
     db.insert_telemetry(&run_id, &samples)?;
 
     // 11. Finalize Merkle chain hash

@@ -173,10 +173,16 @@ pub fn compare_runs(
     }
 
     // 4. Artifact diffs
-    let art_a: BTreeMap<String, &crate::models::ArtifactEntry> =
-        a.artifacts.iter().map(|x| (x.rel_path.clone(), x)).collect();
-    let art_b: BTreeMap<String, &crate::models::ArtifactEntry> =
-        b.artifacts.iter().map(|x| (x.rel_path.clone(), x)).collect();
+    let art_a: BTreeMap<String, &crate::models::ArtifactEntry> = a
+        .artifacts
+        .iter()
+        .map(|x| (x.rel_path.clone(), x))
+        .collect();
+    let art_b: BTreeMap<String, &crate::models::ArtifactEntry> = b
+        .artifacts
+        .iter()
+        .map(|x| (x.rel_path.clone(), x))
+        .collect();
     let mut all_art_paths: BTreeSet<String> = art_a.keys().cloned().collect();
     all_art_paths.extend(art_b.keys().cloned());
 
@@ -275,11 +281,8 @@ pub fn compare_runs(
 
     if let (Some(ca), Some(cb)) = (&a.run.git_commit, &b.run.git_commit) {
         if ca != cb {
-            let commit_patch = crate::snapshot::diff_git_commits(
-                std::path::Path::new(&b.run.working_dir),
-                ca,
-                cb,
-            );
+            let commit_patch =
+                crate::snapshot::diff_git_commits(std::path::Path::new(&b.run.working_dir), ca, cb);
             push_patch_lines(&commit_patch, &mut code_diff_lines);
         }
     }

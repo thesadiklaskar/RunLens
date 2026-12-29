@@ -47,18 +47,18 @@ async fn end_to_end_run_diff_verify_export_gc_and_tamper_detection() {
     assert_eq!(out1.seq_num, 1);
     assert_eq!(out1.exit_code, Some(0));
 
-    // Run 2: Improved + embedded secret scrubbed in memory
+    // Run 2: Improved + embedded secrets scrubbed in memory
     let cmd2 = if cfg!(windows) {
         vec![
             "cmd".into(),
             "/C".into(),
-            "echo val_loss=0.040 accuracy=0.960 & echo ghp_1234567890abcdefghijklmnop & echo row2 > out.txt".into(),
+            "echo val_loss=0.040 accuracy=0.960 & echo ghp_1234567890abcdefghijklmnop AKIA1234567890ABCDEF & echo row2 > out.txt".into(),
         ]
     } else {
         vec![
             "sh".into(),
             "-c".into(),
-            "echo val_loss=0.040 accuracy=0.960 && echo ghp_1234567890abcdefghijklmnop && echo row2 > out.txt".into(),
+            "echo val_loss=0.040 accuracy=0.960 && echo ghp_1234567890abcdefghijklmnop AKIA1234567890ABCDEF && echo row2 > out.txt".into(),
         ]
     };
 
@@ -84,8 +84,14 @@ async fn end_to_end_run_diff_verify_export_gc_and_tamper_detection() {
 
     // Compare #r1 vs #r2
     let diff = compare_runs(&db, &cas, "#r1", "#r2", None).unwrap();
-    assert!(diff.metric_deltas.iter().any(|m| m.key == "accuracy" && m.pct_delta.unwrap() > 8.0));
-    assert!(diff.artifact_diffs.iter().any(|a| a.rel_path == "out.txt" && a.status == "modified"));
+    assert!(diff
+        .metric_deltas
+        .iter()
+        .any(|m| m.key == "accuracy" && m.pct_delta.unwrap() > 8.0));
+    assert!(diff
+        .artifact_diffs
+        .iter()
+        .any(|a| a.rel_path == "out.txt" && a.status == "modified"));
 
     // Verify Merkle chain passes cleanly
     let rep = db.verify_audit_chain().unwrap();
@@ -105,13 +111,27 @@ async fn end_to_end_run_diff_verify_export_gc_and_tamper_detection() {
     // Encrypted Vault CAS roundtrip test (verify RLV1 header on disk)
     let vault_key = VaultKey::derive_from_passphrase("enterprise-pass", &[4u8; 16]).unwrap();
     let enc = encrypt_blob(&vault_key, b"classified-model-weights").unwrap();
-    assert_eq!(decrypt_blob(&vault_key, &enc).unwrap(), b"classified-model-weights");
+    assert_eq!(
+        decrypt_blob(&vault_key, &enc).unwrap(),
+        b"classified-model-weights"
+    );
 
-    let enc_cas_blob = cas.put_bytes(b"classified-lidar-cloud", Some(&vault_key)).unwrap();
+    let enc_cas_blob = cas
+        .put_bytes(b"classified-lidar-cloud", Some(&vault_key))
+        .unwrap();
     let prefix = &enc_cas_blob.blake3_hash[..2];
-    let on_disk = fs::read(rl.join(OBJECTS_DIR).join(prefix).join(format!("{}.zst", enc_cas_blob.blake3_hash))).unwrap();
+    let on_disk = fs::read(
+        rl.join(OBJECTS_DIR)
+            .join(prefix)
+            .join(format!("{}.zst", enc_cas_blob.blake3_hash)),
+    )
+    .unwrap();
     assert!(on_disk.starts_with(b"RLV1"));
-    assert_eq!(cas.get_bytes(&enc_cas_blob.blake3_hash, Some(&vault_key)).unwrap(), b"classified-lidar-cloud");
+    assert_eq!(
+        cas.get_bytes(&enc_cas_blob.blake3_hash, Some(&vault_key))
+            .unwrap(),
+        b"classified-lidar-cloud"
+    );
 
     drop(db);
 

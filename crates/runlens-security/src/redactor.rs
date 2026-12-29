@@ -35,17 +35,35 @@ impl Default for SecretRedactor {
 impl SecretRedactor {
     pub fn new() -> Self {
         let raw_rules: &[(&str, &str)] = &[
-            ("PRIVATE_KEY_PEM", r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----"),
+            (
+                "PRIVATE_KEY_PEM",
+                r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----",
+            ),
             ("AWS_ACCESS_KEY", r"\b(?:AKIA|ASIA|AROA|AIDA)[0-9A-Z]{16}\b"),
-            ("GITHUB_PAT", r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b"),
-            ("GITHUB_FINE_GRAINED_PAT", r"\bgithub_pat_[A-Za-z0-9_]{22,}\b"),
-            ("OPENAI_KEY", r"\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}\b"),
+            (
+                "GITHUB_PAT",
+                r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b",
+            ),
+            (
+                "GITHUB_FINE_GRAINED_PAT",
+                r"\bgithub_pat_[A-Za-z0-9_]{22,}\b",
+            ),
+            (
+                "OPENAI_KEY",
+                r"\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}\b",
+            ),
             ("ANTHROPIC_KEY", r"\bsk-ant-[A-Za-z0-9_-]{20,}\b"),
             ("GOOGLE_API_KEY", r"\bAIza[0-9A-Za-z_-]{35}\b"),
             ("STRIPE_LIVE_KEY", r"\b(?:sk|rk)_live_[0-9a-zA-Z]{24,}\b"),
             ("SLACK_TOKEN", r"\bxox[baprs]-[0-9a-zA-Z-]{10,}\b"),
-            ("JWT_TOKEN", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"),
-            ("DB_URI_PASSWORD", r"(?i)\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|amqp)://[^:\s]+:([^@\s]+)@"),
+            (
+                "JWT_TOKEN",
+                r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b",
+            ),
+            (
+                "DB_URI_PASSWORD",
+                r"(?i)\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|amqp)://[^:\s]+:([^@\s]+)@",
+            ),
             ("BEARER_HEADER", r"(?i)(Bearer\s+)[A-Za-z0-9\-._~+/]+=*"),
         ];
 
@@ -171,7 +189,10 @@ mod tests {
 
         let (clean, events) = redactor.redact_env(&env);
         assert_eq!(clean.get("PATH").unwrap(), "/usr/bin");
-        assert!(clean.get("MY_API_KEY").unwrap().starts_with("[REDACTED:ENV_KEY:"));
+        assert!(clean
+            .get("MY_API_KEY")
+            .unwrap()
+            .starts_with("[REDACTED:ENV_KEY:"));
         assert_eq!(events[0].count, 1);
     }
 }

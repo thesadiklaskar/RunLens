@@ -66,7 +66,9 @@ async fn api_run_detail(
     let rl = state.workspace_root.join(RUNLENS_DIR);
     let db_res = RunDatabase::open(&rl.join(DB_FILE));
     let cas = CasStore::new(rl.join(OBJECTS_DIR));
-    let vkey = load_active_vault_key(&state.workspace_root, None).ok().flatten();
+    let vkey = load_active_vault_key(&state.workspace_root, None)
+        .ok()
+        .flatten();
     match db_res.and_then(|db| get_run_details(&db, &cas, &id, vkey.as_ref())) {
         Ok(details) => Json(details).into_response(),
         Err(e) => (StatusCode::NOT_FOUND, e.to_string()).into_response(),
@@ -80,7 +82,9 @@ async fn api_diff(
     let rl = state.workspace_root.join(RUNLENS_DIR);
     let db_res = RunDatabase::open(&rl.join(DB_FILE));
     let cas = CasStore::new(rl.join(OBJECTS_DIR));
-    let vkey = load_active_vault_key(&state.workspace_root, None).ok().flatten();
+    let vkey = load_active_vault_key(&state.workspace_root, None)
+        .ok()
+        .flatten();
     match db_res.and_then(|db| compare_runs(&db, &cas, &q.a, &q.b, vkey.as_ref())) {
         Ok(diff) => Json(diff).into_response(),
         Err(e) => (StatusCode::BAD_REQUEST, e.to_string()).into_response(),
@@ -108,7 +112,9 @@ async fn api_artifact_blob(
     AxumPath(hash): AxumPath<String>,
 ) -> impl IntoResponse {
     let cas = CasStore::new(state.workspace_root.join(RUNLENS_DIR).join(OBJECTS_DIR));
-    let vkey = load_active_vault_key(&state.workspace_root, None).ok().flatten();
+    let vkey = load_active_vault_key(&state.workspace_root, None)
+        .ok()
+        .flatten();
     match cas.get_bytes(&hash, vkey.as_ref()) {
         Ok(bytes) => (StatusCode::OK, bytes).into_response(),
         Err(e) => (StatusCode::NOT_FOUND, e.to_string()).into_response(),
@@ -148,7 +154,10 @@ pub async fn serve_web_ui(workspace_root: PathBuf, port: u16) -> anyhow::Result<
         .route("/api/stats", get(api_stats))
         .route("/api/vault", get(api_vault))
         .route("/api/artifacts/:hash", get(api_artifact_blob))
-        .layer(middleware::from_fn_with_state(state.clone(), auth_middleware))
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            auth_middleware,
+        ))
         .with_state(state);
 
     let addr = format!("127.0.0.1:{port}");
